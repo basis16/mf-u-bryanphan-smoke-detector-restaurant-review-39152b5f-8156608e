@@ -1,5 +1,6 @@
 """Write a one-line restaurant review by the kitchen smoke detector."""
 
+import os
 from pathlib import Path
 
 # Drafts considered for instant laugh, vivid kitchen imagery, and relatability:
@@ -18,12 +19,16 @@ CANDIDATES = (
 # tea-towel fanning, scorned as a would-be apology.
 ENTRY = CANDIDATES[2]
 
-OUTPUT_PATH = Path("/output/entry.txt")
+def default_output_path() -> Path:
+    # The grader sets MAKEFUN_OUTPUT_DIR=/output; fall back to that path.
+    return Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")) / "entry.txt"
 
 
-def main(output_path: Path = OUTPUT_PATH) -> None:
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(ENTRY, encoding="utf-8")
+def main(output_path: Path | None = None) -> None:
+    target = output_path if output_path is not None else default_output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(ENTRY, encoding="utf-8")
+    target.chmod(0o644)
 
 
 if __name__ == "__main__":
